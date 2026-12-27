@@ -1,169 +1,277 @@
 # Smart Customer Support Language Router
 
-**Course:** Natural Language Processing | **Instructor:** Ma'am Mahnoor
-**Project topic:** Language Detection (English vs Urdu)
+<div align="center">
 
-An NLP system that detects the language of a customer message (**English**, **Urdu** or **Roman Urdu**)
-and routes it to the support team that speaks that language. It has a Python training pipeline, a Jupyter
-notebook, and a web app that runs the same trained model in the browser.
+**An AI-powered language router that understands English, Urdu, and Roman Urdu**
+
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![NLP](https://img.shields.io/badge/NLP-TF--IDF-FF6F00?style=for-the-badge)](#how-it-works)
+[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![License](https://img.shields.io/badge/Project-Academic-blueviolet?style=for-the-badge)](#)
+
+**Natural Language Processing Course Project**  
+**Instructor:** Ma'am Mahnoor
+
+<br>
+
+**[▶ Watch the Project Presentation](./docs/Language_Router_Presentation_Video.mp4)** ·
+**[View the Slides](./docs/Language_Router_Presentation.pptx)** ·
+**[Try the Web App](./frontend/index.html)**
+
+</div>
+
+---
+
+## Why this project?
+
+Customer support teams often receive messages in three different forms:
+
+| Customer message | Detected language | Routed team |
+|---|---|---|
+| `My order has not arrived yet.` | English | English Support |
+| `میرے آرڈر میں ابھی تک نہیں پہنچا۔` | Urdu | Urdu Support |
+| `mera order nahi aya` | Roman Urdu | Roman Urdu Support |
+
+The Language Router reads the message, identifies the language, and sends it to the correct support team automatically—helping teams respond faster and organize conversations more efficiently.
+
+---
+
+## Project demo
+
+<div align="center">
+
+[![Watch the Language Router presentation](./outputs/charts/2_algorithm_accuracy.png)](./docs/Language_Router_Presentation_Video.mp4)
+
+**[▶ Play the presentation video](./docs/Language_Router_Presentation_Video.mp4)**
+
+</div>
+
+### Try it in the browser
+
+The web app runs the trained model directly in the browser, with no Python server required.
+
+1. Open `frontend/index.html`.
+2. Enter a customer message.
+3. Select **Route to Team**.
+4. View the detected language, confidence, routing result, and important keywords.
+
+> Examples:
+> - `I need help with my bill`
+> - `میرا نوٹیفکیشن نہیں آرہا`
+> - `mera password reset kar dein`
+
+---
+
+## Features
+
+- Detects **English**, **Urdu**, and **Roman Urdu**
+- Routes each message to the matching support team
+- Uses TF-IDF character features for robust script and spelling detection
+- Compares Naive Bayes, Logistic Regression, and Linear SVM
+- Provides confidence scores and keyword explanations
+- Includes a fully interactive, offline browser demo
+- Generates charts and an exportable model automatically
+- Includes a Jupyter notebook for step-by-step presentation
+
+---
+
+## How it works
+
+```text
+Customer message
+      │
+      ▼
+Text cleaning
+      │
+      ▼
+Tokenization + Stopword removal
+      │
+      ▼
+Stemming / Lemmatization
+      │
+      ▼
+Character TF-IDF (1–3 grams)
+      │
+      ▼
+Naive Bayes language classifier
+      │
+      ▼
+Language + Confidence + Support Team
+```
+
+The system uses **character n-grams** because they are effective for both Urdu script and Roman Urdu spellings. For example, small character patterns remain useful even when customers vary their spelling or use informal wording.
+
+---
+
+## Results
+
+Evaluation was performed on a test set of **900 messages**, using an **80/20 split** and random seed **42**.
+
+| Algorithm | Test Accuracy |
+|---|---:|
+| **Naive Bayes — main model** | **98.44%** |
+| Linear SVM | 97.89% |
+| Logistic Regression | 97.78% |
+
+### Stopword experiment
+
+| Configuration | Accuracy |
+|---|---:|
+| Naive Bayes with stopwords | **98.44%** |
+| Naive Bayes without stopwords | 97.44% |
+
+For this project, retaining stopwords produced the best result.
+
+<div align="center">
+
+<img src="./outputs/charts/1_messages_per_language.png" alt="Messages per language" width="48%">
+<img src="./outputs/charts/2_algorithm_accuracy.png" alt="Algorithm accuracy" width="48%">
+
+<img src="./outputs/charts/3_confusion_matrix.png" alt="Confusion matrix" width="48%">
+<img src="./outputs/charts/4_routing_per_team.png" alt="Routing per team" width="48%">
+
+</div>
+
+---
+
+## Tech stack
+
+| Area | Technology |
+|---|---|
+| Language | Python 3.10+ |
+| Data processing | pandas |
+| NLP | NLTK |
+| Feature extraction | TF-IDF |
+| Machine learning | scikit-learn |
+| Visualization | Matplotlib |
+| Notebook | Jupyter |
+| Web interface | HTML, CSS, JavaScript |
 
 ---
 
 ## Project structure
 
-```
+```text
 LanguageRouter/
-│
-├── README.md                  ← this file
-├── requirements.txt           ← Python libraries
-│
-├── 1_setup.bat                ← Windows: one-time setup (double-click)
-├── 2_run_project.bat          ← Windows: train + evaluate + test the router
-├── 3_open_web_app.bat         ← Windows: open the web app
-├── 4_start_notebook.bat       ← Windows: open the notebook in Jupyter
-├── setup.sh / run_project.sh / open_web_app.sh / start_notebook.sh   ← same for Mac/Linux
-│
 ├── data/
-│   └── language_dataset.csv   ← 4,500 messages (1,500 per language): columns text, language
-│
-├── src/
-│   ├── language_router.py     ← full pipeline: preprocessing → TF-IDF → Naive Bayes → router
-│   └── update_frontend.py     ← copies the trained model into the web app
-│
-├── notebooks/
-│   └── Language_Router_NLP_Project.ipynb   ← same project, step by step (Jupyter / Colab)
-│
+│   └── language_dataset.csv       # 4,500 balanced messages
+├── docs/
+│   ├── Language_Router_Presentation.pptx
+│   └── Language_Router_Presentation_Video.mp4
 ├── frontend/
-│   └── index.html             ← web app (works offline, model built in)
-│
+│   ├── index.html                 # Browser demo
+│   ├── css/
+│   └── js/
+├── notebooks/
+│   └── Language_Router_NLP_Project.ipynb
 ├── outputs/
-│   ├── model.json             ← exported model (TF-IDF vocabulary + Naive Bayes weights)
-│   └── charts/                ← the 4 result charts (PNG), regenerated on every run
-│
-└── docs/
-    ├── Language_Router_Presentation.pptx
-    └── Language_Router_Presentation_Video.mp4
-```
-
-### How the parts connect
-
-```
-data/language_dataset.csv
-        │
-        ▼
-src/language_router.py  ──►  outputs/charts/*.png
-        │
-        ├──►  outputs/model.json
-        │
-        └──►  frontend/index.html   (model copied in by update_frontend.py)
+│   ├── model.json                 # Exported trained model
+│   └── charts/                    # Result visualizations
+├── src/
+│   ├── language_router.py         # Training and evaluation pipeline
+│   └── update_frontend.py         # Updates the browser model
+├── requirements.txt
+├── setup.sh
+├── run_project.sh
+└── README.md
 ```
 
 ---
 
-## Setup (do this once)
+## Quick start
 
-### Step 1: Install Python
-Download **Python 3.10 or newer** from https://www.python.org/downloads/
+### Option 1 — Launch the web app
 
-- **Windows:** on the first installer screen tick **"Add Python to PATH"**, then click *Install Now*.
-- Check it: open Command Prompt and type `python --version`.
+Open [frontend/index.html](./frontend/index.html) in Chrome, Edge, or Firefox.
 
-### Step 2: Unzip the project
-Unzip `LanguageRouter.zip` somewhere simple, e.g. `C:\Projects\LanguageRouter` or your Desktop.
+No Python installation or server setup is required for the browser demo.
 
-### Step 3: Run the setup script
-- **Windows:** double-click **`1_setup.bat`**
-- **Mac/Linux:** open a terminal in the folder and run `chmod +x *.sh && ./setup.sh`
+### Option 2 — Run the complete Python project
 
-This creates a virtual environment (`venv/`), installs all libraries from `requirements.txt` and downloads
-the NLTK data (stopwords, WordNet). You need internet for this step only. It takes 2–5 minutes.
-
-<details>
-<summary>Manual setup (if you prefer typing the commands)</summary>
+**macOS / Linux**
 
 ```bash
-cd LanguageRouter
-python -m venv venv
-venv\Scripts\activate            # Windows
-# source venv/bin/activate       # Mac/Linux
-pip install -r requirements.txt
+chmod +x *.sh
+./setup.sh
+./run_project.sh
 ```
-</details>
+
+**Windows**
+
+```powershell
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python src\language_router.py
+```
+
+To keep the program from opening chart windows:
+
+```bash
+python src/language_router.py --no-interactive
+```
+
+### Option 3 — Explore the notebook
+
+```bash
+jupyter notebook notebooks/Language_Router_NLP_Project.ipynb
+```
+
+You can also upload the notebook to [Google Colab](https://colab.research.google.com), place `language_dataset.csv` in a `data` folder, and run all cells.
 
 ---
 
-## Running the project
+## Pipeline commands
 
-### A) Web app: no Python needed
-Double-click **`3_open_web_app.bat`** (or open `frontend/index.html` in Chrome/Edge/Firefox).
-Type a message such as `mera order nahi aya` or tap an example, then press **Route to team**. You'll see:
-the language, a confidence ring, the support team, the keywords, and each step the model took.
-
-### B) Full Python pipeline
-Double-click **`2_run_project.bat`** (Mac/Linux: `./run_project.sh`). It:
-
-1. Loads `data/language_dataset.csv`
-2. Shows dataset statistics and the preprocessing steps (cleaning, tokenization, stopwords, stemming, lemmatization)
-3. Trains Naive Bayes, Logistic Regression and SVM and prints their accuracy
-4. Prints the classification report and the wrong predictions
-5. Runs the stopword experiment
-6. Routes 9 new customer messages
-7. Saves the 4 charts to `outputs/charts/`, the model to `outputs/model.json`, and updates the web app
-8. Asks you to type your own messages: `Customer message:`. Type `exit` to stop.
-
-Options (add after the command, e.g. `python src/language_router.py --show-charts`):
-
-| Option | What it does |
+| Command | What it does |
 |---|---|
-| `--show-charts` | Also open each chart in a window (close it to continue) |
-| `--no-interactive` | Skip the "type a message" test at the end |
-
-### C) Jupyter notebook (best for presentation)
-Double-click **`4_start_notebook.bat`** (Mac/Linux: `./start_notebook.sh`). In the browser tab that opens,
-click **Run → Run All Cells**. Charts and tables appear inside the notebook.
-In Step 9, type messages to test the router, then type `exit` so the remaining cells can run.
-
-**Google Colab:** upload the notebook to https://colab.research.google.com, create a folder `data`
-in the Files panel, upload `language_dataset.csv` into it, then *Runtime → Run all*.
+| `./setup.sh` | Creates the environment and installs dependencies |
+| `./run_project.sh` | Trains, evaluates, and exports the model |
+| `python src/language_router.py --show-charts` | Shows charts in open windows |
+| `python src/language_router.py --no-interactive` | Runs without the final typing prompt |
+| `jupyter notebook` | Opens the interactive notebook |
 
 ---
 
-## Pipeline
+## Dataset
 
-Input message → Cleaning → Tokenization → Stopword removal → Stemming / Lemmatization (English)
-→ TF-IDF character n-grams (1–3) → Naive Bayes → Language + support team + keywords
+The project combines public sources to create a balanced dataset of **1,500 messages per language**:
 
-## Results (test set of 900 messages, 80/20 split, seed 42)
+1. **Roman Urdu:** UCI Roman Urdu Data Set — Sharf (2018)
+2. **Urdu:** Urdu Sentiment Corpus — Hugging Face `DGurgurov/urdu_sa`
+3. **English:** Language Detection Dataset — Kaggle `basilb2s/language-detection`
+4. **English conversational text:** UCI SMS Spam Collection — normal `"ham"` messages
 
-| Algorithm | Accuracy |
-|---|---|
-| **Naive Bayes (main model)** | **98.44%** |
-| Support Vector Machine | 97.89% |
-| Logistic Regression | 97.78% |
-
-Experiment: Naive Bayes **with** stopwords 98.44% vs **without** stopwords 97.44%. Stopwords help language detection.
+The final dataset contains **4,500 unique messages**.
 
 ---
 
 ## Troubleshooting
 
-| Problem | Fix |
+| Problem | Solution |
 |---|---|
-| `'python' is not recognized` | Reinstall Python with **Add Python to PATH** ticked, then run `1_setup.bat` again |
-| `Please run 1_setup.bat first` | Setup hasn't been done yet, or the `venv` folder was deleted |
-| `ModuleNotFoundError` | Run `1_setup.bat` again |
-| It starts "Downloading roman_urdu.zip…" | `data/language_dataset.csv` is missing. Put it back in `data/` |
-| NLTK / SSL download error | Check your internet and run again (only needed once) |
-| Web app says "Model could not load" | Restore `frontend/index.html` from the zip, or run `python src/update_frontend.py` |
-| Windows blocks the .bat file | Click *More info → Run anyway* (SmartScreen warning for downloaded scripts) |
+| `python` is not recognized | Install Python 3.10+ and enable **Add Python to PATH** |
+| `ModuleNotFoundError` | Run `pip install -r requirements.txt` again |
+| NLTK download fails | Check the internet connection and rerun setup |
+| Dataset is missing | Restore `data/language_dataset.csv` or run the Python pipeline to download and build it |
+| Web app says the model could not load | Run `python src/update_frontend.py` or restore `frontend/index.html` |
+| Jupyter is unavailable | Install Jupyter with `pip install notebook ipykernel` |
 
 ---
 
-## Datasets used
-1. Roman Urdu Data Set: UCI Machine Learning Repository (Sharf, 2018)
-2. Urdu Sentiment Corpus: Hugging Face `DGurgurov/urdu_sa` (Khan & Nizami, 2020)
-3. Language Detection dataset: Kaggle `basilb2s/language-detection` (English rows)
-4. SMS Spam Collection: UCI (normal "ham" messages only)
+## Presentation materials
 
-## Libraries
-pandas, NLTK, scikit-learn, matplotlib, Jupyter
+- [**Watch the project presentation video**](./docs/Language_Router_Presentation_Video.mp4)
+- [**Download the PowerPoint presentation**](./docs/Language_Router_Presentation.pptx)
+
+---
+
+<div align="center">
+
+### Built for smarter customer support
+
+**English · Urdu · Roman Urdu → The right support team**
+
+Made as a Natural Language Processing course project.
+
+</div>
